@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이촌강촌 리모델링 실제 총부담액 & 2033 입주현금 시뮬레이터 (v2.3)</title>
+  <!-- OpenGraph Meta Tags for KakaoTalk Sharing -->
+  <meta property="og:title" content="이촌강촌 리모델링 실제 총부담액 & 2033 입주현금 시뮬레이터 (v2.3)" />
+  <meta property="og:description" content="대형평형 VAT 개별부과·이주비 최대 12억·공사비 검증 지연(66개월)·매도청구 리스크를 반영한 실제 총부담액 시뮬레이터" />
+  <meta property="og:type" content="website" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font CDN -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1E3A8A',
+              900: '#0F172A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563EB;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+      margin-top: -7px;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+    input[type="range"].danger-slider::-webkit-slider-thumb {
+      background: #DC2626;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.4);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased pb-16">
+
+  <!-- Top Header -->
+  <header class="bg-navy-900 text-white pt-6 pb-5 px-4 shadow-md">
+    <div class="max-w-2xl mx-auto">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-600/30 text-blue-200 border border-blue-400/30">
+          v2.3 최종 안정화 버전
+        </span>
+        <span class="text-xs text-slate-400">2026.12 확정 원문·법령 기반</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight leading-snug">
+        이촌강촌 리모델링<br class="sm:hidden" /> 실제 총부담액 &amp; 2033 입주현금 시뮬레이터
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
+        대형평형 VAT 개별부과 · 이주비 최대 12억 · 공사비 검증 지연(66개월) · 매도청구 리스크 통합 반영
+      </p>
+    </div>
+  </header>
+
+  <!-- Compact Info Banner -->
+  <div class="bg-blue-50 border-b border-blue-100 px-4 py-2.5">
+    <div class="max-w-2xl mx-auto flex items-start gap-2 text-xs text-slate-600">
+      <span class="text-blue-600 font-bold shrink-0 mt-0.5">ⓘ</span>
+      <p class="leading-relaxed">
+        모든 계산은 사용자의 스마트폰·PC 내에서만 처리되며 외부로 저장되지 않습니다. 각 항목의 <strong class="text-blue-700">[ⓘ 근거]</strong>를 누르면 공식 출처를 확인할 수 있습니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-2xl mx-auto px-3.5 sm:px-4 mt-4 space-y-4">
+
+    <!-- DYNAMIC WARNING BADGES -->
+    <div id="warningContainer" class="space-y-2 hidden">
+      <!-- 20% Approval Limit Warning -->
+      <div id="warning20Pct" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 flex items-start gap-2.5 shadow-sm">
+        <span class="text-amber-600 text-base shrink-0 leading-none mt-0.5">⚠️</span>
+        <div class="text-xs text-amber-900 leading-relaxed">
+          <div class="font-bold text-amber-800 mb-0.5">
+            승인서 총사업비(5,937.56억) 대비 <span id="warning20PctValue" class="underline">+20.0%</span> 초과 — 정식 변경승인·공사비 검증 대상
+          </div>
+          경미한 변경 한도(+20%, 7,125.07억)를 초과하여 <strong>정식 사업계획변경승인 및 공사비 검증(주택법 제14조의5) 대상 구간</strong>입니다.
+        </div>
+      </div>
+
+      <!-- Buyout PF Risk Warning -->
+      <div id="warningBuyout" class="hidden bg-red-50 border border-red-300 rounded-xl p-3 flex items-start gap-2.5 shadow-sm">
+        <span class="text-red-600 text-base shrink-0 leading-none mt-0.5">🚨</span>
+        <div class="text-xs text-red-900 leading-relaxed">
+          <div class="font-bold text-red-800 mb-0.5">
+            대규모 현금청산(PF <span id="warningBuyoutPF" class="underline">2,039</span>억 초과) — PF 조달 한계 및 사업 중단 위험 구간
+          </div>
+          이탈 세대가 100세대 이상이면 유이자 PF 조달 한계 및 금전소비대차계약서 제5조(기한이익 상실)에 따른 <strong>사업 추진 중단 위험</strong>이 매우 높습니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIMARY RESULTS DASHBOARD (TOP PRIORITY) -->
+    <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      <!-- Top KPI Cards -->
+      <div class="p-4 sm:p-5 bg-gradient-to-br from-navy-900 via-navy-800 to-blue-900 text-white">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-semibold text-blue-200 tracking-wide uppercase">시뮬레이션 핵심 결과</span>
+          <span id="selectedUnitBadge" class="text-xs font-bold bg-white/15 px-2.5 py-0.5 rounded-full text-white">
+            106형 (40평 → 48평 127A)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- KPI 1: Total Real Burden -->
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3.5">
+            <div class="text-xs text-blue-200 font-medium mb-1">예상 실제 총부담액</div>
+            <div class="flex items-baseline gap-1">
+              <span id="kpiTotalBurden" class="text-3xl font-extrabold tracking-tight text-white">0.00</span>
+              <span class="text-sm font-semibold text-blue-100">억 원</span>
+            </div>
+            <p class="text-[11px] text-blue-200/90 mt-1.5 leading-snug">
+              입주까지 내 주머니에서 나가는 순비용 합계<br />(원금 + 대형VAT + 누적 이자 + 매도청구)
+            </p>
+          </div>
+
+          <!-- KPI 2: 2033 Move-in Cash Needed -->
+          <div class="bg-white text-slate-900 rounded-xl p-3.5 shadow-sm">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs text-slate-600 font-bold">2033년 입주 시 필요 현금</span>
+              <span id="depositModeBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">임시전세 회수</span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="kpiMoveInCash" class="text-3xl font-extrabold tracking-tight text-navy-900">0.00</span>
+              <span class="text-sm font-bold text-slate-700">억 원</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5 leading-snug">
+              잔금대출 <strong class="text-slate-700">2.0억</strong> 차감 후 입주 당일 필요 현금<br />
+              <span class="text-blue-700 font-semibold">2027년 계약금(10%) 별도: <span id="kpiDeposit2027">0.00</span>억 원</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Compact Project Metrics Pills -->
+        <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/15 text-center">
+          <div class="bg-white/5 rounded-lg py-1.5 px-1">
+            <div class="text-[10px] text-blue-200">추산 비례율</div>
+            <div id="metricPropRate" class="text-xs sm:text-sm font-bold text-white mt-0.5">0.00%</div>
+          </div>
+          <div class="bg-white/5 rounded-lg py-1.5 px-1">
+            <div class="text-[10px] text-blue-200">계약금 (10%)</div>
+            <div id="metricDeposit" class="text-xs sm:text-sm font-bold text-white mt-0.5">0.00억</div>
+          </div>
+          <div class="bg-white/5 rounded-lg py-1.5 px-1">
+            <div class="text-[10px] text-blue-200">승인서 대비 증감</div>
+            <div id="metricCostDiff" class="text-xs sm:text-sm font-bold text-white mt-0.5">+0.0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stacked Horizontal Bar Chart -->
+      <div class="px-4 sm:px-5 pt-4 pb-3 border-b border-slate-100">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-2">
+          <span>실제 총부담액 구성 비중</span>
+          <span id="interestShareText" class="text-amber-700 font-bold">이자·리스크 비중 0%</span>
+        </div>
+        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex shadow-inner">
+          <div id="barPrincipal" class="bg-blue-600 h-full transition-all duration-300" style="width: 55%"></div>
+          <div id="barRelocInt" class="bg-amber-500 h-full transition-all duration-300" style="width: 28%"></div>
+          <div id="barInterimInt" class="bg-orange-400 h-full transition-all duration-300" style="width: 5%"></div>
+          <div id="barVat" class="bg-purple-500 h-full transition-all duration-300" style="width: 8%"></div>
+          <div id="barBuyout" class="bg-red-500 h-full transition-all duration-300" style="width: 4%"></div>
+        </div>
+        <div class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-slate-600">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></span>공사·사업비 원금</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>이주비 이자</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-orange-400 inline-block"></span>중도금 이자</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-purple-500 inline-block"></span>대형평형 VAT</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block"></span>매도청구 리스크</span>
+        </div>
+      </div>
+
+      <!-- Expandable Breakdown Accordion -->
+      <div>
+        <button type="button" onclick="toggleAccordion('breakdownContent', 'breakdownArrow')" class="w-full px-4 sm:px-5 py-3 flex items-center justify-between text-sm font-bold text-slate-800 hover:bg-slate-50 transition">
+          <span>세부 구성내역 보기 / 접기</span>
+          <span id="breakdownArrow" class="text-slate-400 text-xs transition-transform duration-200 rotate-180">▼</span>
+        </button>
+
+        <div id="breakdownContent" class="px-4 sm:px-5 pb-4 space-y-2 text-sm">
+          <!-- Row 1: Principal -->
+          <div class="flex items-center justify-between py-2 border-b border-slate-100">
+            <div>
+              <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                ① 공사·사업비 원금 분담액
+                <button type="button" onclick="openSourceModal('principal')" class="text-[11px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded hover:bg-blue-100">ⓘ 근거</button>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">직접공사비 + 현실화 기타사업비 (종후가 - 권리가액)</div>
+            </div>
+            <div id="valPrincipal" class="font-bold text-slate-900 text-right shrink-0">0.00억 원</div>
+          </div>
+
+          <!-- Row 2: Relocation Loan Interest -->
+          <div class="flex items-center justify-between py-2 border-b border-slate-100">
+            <div>
+              <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                ② 이주비 대출 누적 이자
+                <button type="button" onclick="openSourceModal('relocation')" class="text-[11px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded hover:bg-blue-100">ⓘ 근거</button>
+              </div>
+              <div id="descRelocInt" class="text-[11px] text-slate-500 mt-0.5">기본 6.0억(4.5%) + 추가 3.0억(5.637%) · 66개월</div>
+            </div>
+            <div id="valRelocInt" class="font-bold text-amber-700 text-right shrink-0">+0.00억 원</div>
+          </div>
+
+          <!-- Row 3: Interim Loan Interest -->
+          <div class="flex items-center justify-between py-2 border-b border-slate-100">
+            <div>
+              <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                ③ 중도금 대출 누적 이자
+                <button type="button" onclick="openSourceModal('interim')" class="text-[11px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded hover:bg-blue-100">ⓘ 근거</button>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">(원금+별도VAT)의 40% × 연 4.50% × 평균 2.5년 후불</div>
+            </div>
+            <div id="valInterimInt" class="font-bold text-orange-600 text-right shrink-0">+0.00억 원</div>
+          </div>
+
+          <!-- Row 4: Large Unit VAT -->
+          <div class="flex items-center justify-between py-2 border-b border-slate-100">
+            <div>
+              <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                ④ 대형평형 부가가치세(VAT)
+                <button type="button" onclick="openSourceModal('vat')" class="text-[11px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded hover:bg-blue-100">ⓘ 근거</button>
+              </div>
+              <div id="descVat" class="text-[11px] text-slate-500 mt-0.5">전용 85㎡ 초과 과세 평형 개별 부과</div>
+            </div>
+            <div id="valVat" class="font-bold text-purple-700 text-right shrink-0">+0.00억 원</div>
+          </div>
+
+          <!-- Row 5: Buyout Risk -->
+          <div class="flex items-center justify-between py-2 border-b border-slate-100">
+            <div>
+              <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                ⑤ 매도청구 등 기타 리스크 비용
+                <button type="button" onclick="openSourceModal('buyout')" class="text-[11px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded hover:bg-blue-100">ⓘ 근거</button>
+              </div>
+              <div id="descBuyout" class="text-[11px] text-slate-500 mt-0.5">미참여 29세대 (조합 PF 591억 조달 · 잔여 972세대 분담)</div>
+            </div>
+            <div id="valBuyout" class="font-bold text-red-600 text-right shrink-0">+0.14억 원</div>
+          </div>
+
+          <!-- Tax Footnote -->
+          <p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2.5 leading-relaxed">
+            ※ 준공 후 소유권 등기 시 발생하는 <strong>취득세 등 제세공과금</strong>은 원인자 부담 원칙에 따라 위 금액과 별도로 납부해야 합니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INPUT SECTION 1: Unit Selection (2x2 Grid, Prominent) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center">1</span>
+          내 평형 선택
+        </h2>
+        <button type="button" onclick="openSourceModal('unit')" class="text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg transition">
+          ⓘ 근거
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5" id="unitButtons">
+        <!-- Populated immediately by JS -->
+      </div>
+    </section>
+
+    <!-- INPUT SECTION 2: Construction Cost Scenario -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-4">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center">2</span>
+            공사비 시나리오 선택
+          </h2>
+          <button type="button" onclick="openSourceModal('cost')" class="text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg transition">
+            ⓘ 근거
+          </button>
+        </div>
+
+        <!-- 6 Presets Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3" id="presetButtons">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Dynamic Scenario Applied Elements Box -->
+        <div id="scenarioDetailBox" class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3.5 mb-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-navy-900 flex items-center gap-1.5">
+              <span class="text-blue-600">📌</span>
+              시나리오 적용 내역 <span class="hidden sm:inline font-normal text-slate-500">(조합 계획안 대비)</span>
+            </span>
+            <button type="button" onclick="openCompareModal()" class="shrink-0 text-[11px] font-bold text-blue-700 bg-white hover:bg-blue-100 border border-blue-300 px-2.5 py-1 rounded-lg shadow-xs transition">
+              전체 시나리오 비교표
+            </button>
+          </div>
+          <div id="scenarioTags" class="flex flex-wrap gap-1.5"></div>
+          <p id="scenarioSummary" class="text-xs text-slate-700 leading-relaxed"></p>
+          <p id="defaultNote" class="hidden text-[11px] font-medium text-blue-800 bg-blue-100/70 rounded-lg px-2.5 py-1.5 leading-relaxed">
+            ※ 2028~2029년 실착공까지의 추가 물가 및 'The H' 마감 업그레이드는 아직 포함되지 않은 최소 하한선입니다.
+          </p>
+        </div>
+
+        <!-- Custom Cost Slider (700만 ~ 1,150만) -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+          <div class="flex flex-wrap items-baseline justify-between gap-1 mb-2">
+            <span class="text-xs font-semibold text-slate-600">평당 / ㎡당 공사비 자유 조절</span>
+            <div class="text-right">
+              <span id="sliderPyeongLabel" class="text-base font-bold text-blue-700">평당 804만 원</span>
+              <span id="sliderSqmLabel" class="text-xs font-medium text-slate-500 ml-1">(㎡당 243.2만 원)</span>
+            </div>
+          </div>
+          <input type="range" id="costSlider" min="700" max="1150" step="1" value="804" class="w-full" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+            <span>700만</span>
+            <span>804만 (물가)</span>
+            <span>950만 (지연)</span>
+            <span>1,150만</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INPUT SECTION 3: Financial, VAT, Schedule & Settlement Conditions -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center">3</span>
+          금융·부가세·일정 조건
+        </h2>
+        <button type="button" onclick="openSourceModal('relocation')" class="text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg transition">
+          ⓘ 근거
+        </button>
+      </div>
+
+      <!-- VAT Distribution Switch -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-800">대형평형(106·114형) 부가가치세(VAT) 배분 방식</span>
+          <button type="button" onclick="openSourceModal('vat')" class="text-[11px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded hover:bg-blue-100">ⓘ 근거</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="vatBtnIndiv" onclick="setVatMode('individual')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition">
+            대형평형 개별 부과<br /><span class="font-normal text-[10px] opacity-80">디폴트 · 원인자 부담 원칙</span>
+          </button>
+          <button type="button" id="vatBtnCommon" onclick="setVatMode('common')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition">
+            전 세대 공통 배분<br /><span class="font-normal text-[10px] opacity-80">전체 비례율에 합산 반영</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Basic Relocation Loan Slider (0 ~ 6.0억) -->
+      <div class="pt-3 border-t border-slate-100">
+        <div class="flex justify-between items-center mb-1.5">
+          <span class="text-xs font-bold text-slate-800">기본이주비 (HUG 보증 · 연 4.50%)</span>
+          <span id="basicLoanLabel" class="text-sm font-bold text-blue-700">6.0억 원</span>
+        </div>
+        <input type="range" id="basicLoanSlider" min="0" max="6" step="0.5" value="6" class="w-full" />
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+          <span>0억 (자력 이주)</span>
+          <span>3.0억</span>
+          <span>6.0억 (규제 상한)</span>
+        </div>
+      </div>
+
+      <!-- Additional Relocation Loan Buttons (0 / 1.5 / 3.0 / 4.5 / 6.0억) -->
+      <div class="pt-3 border-t border-slate-100">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-xs font-bold text-slate-800">추가이주비 (사업촉진비 · 연 5.637%)</span>
+          <span id="extraLoanLabel" class="text-xs font-bold text-blue-700">3.0억 원 (총 9.0억)</span>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5" id="extraLoanButtons">
+          <button type="button" onclick="setExtraLoan(0)" data-val="0" class="extra-loan-btn py-2 rounded-xl text-xs font-bold border transition">0억</button>
+          <button type="button" onclick="setExtraLoan(1.5)" data-val="1.5" class="extra-loan-btn py-2 rounded-xl text-xs font-bold border transition">1.5억</button>
+          <button type="button" onclick="setExtraLoan(3.0)" data-val="3.0" class="extra-loan-btn py-2 rounded-xl text-xs font-bold border transition">3.0억</button>
+          <button type="button" onclick="setExtraLoan(4.5)" data-val="4.5" class="extra-loan-btn py-2 rounded-xl text-xs font-bold border transition">4.5억</button>
+          <button type="button" onclick="setExtraLoan(6.0)" data-val="6.0" class="extra-loan-btn py-2 rounded-xl text-xs font-bold border transition">6.0억<br /><span class="text-[9px] font-normal opacity-80">총12억</span></button>
+        </div>
+        <!-- 10% Cap Warning -->
+        <div id="capWarningBox" class="hidden mt-2.5 bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 leading-relaxed">
+          ⚠️ <strong>현행 가계약서 종전가 10% 캡(<span id="capLimitVal">2.28</span>억) 초과 구간</strong> — 2027 본계약 시 캡 완화 또는 HUG 공적 추가이주비 보증 도입이 필수입니다.
+        </div>
+      </div>
+
+      <!-- Deferral Period (3 Stages) -->
+      <div class="pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-800">이주~입주 거치기간</span>
+          <button type="button" onclick="openSourceModal('period')" class="text-[11px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded hover:bg-blue-100">ⓘ 근거</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="periodBtn60" onclick="setMonths(60)" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition">
+            60개월 (5년)<br /><span class="font-normal text-[10px] opacity-80">조합 목표</span>
+          </button>
+          <button type="button" id="periodBtn66" onclick="setMonths(66)" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition">
+            66개월 (+6m)<br /><span class="font-normal text-[10px] opacity-80">검증·지연 디폴트</span>
+          </button>
+          <button type="button" id="periodBtn74" onclick="setMonths(74)" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition">
+            74개월 (+14m)<br /><span class="font-normal text-[10px] opacity-80">승인서 29.06착공</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Deposit Recovery Mode & Fixed HUG Warning -->
+      <div class="pt-3 border-t border-slate-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-800">입주 시 전세금 회수 여부 (2033년 현금 정산)</span>
+          <button type="button" onclick="openSourceModal('movein')" class="text-[11px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded hover:bg-blue-100">ⓘ 근거</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" id="depositBtnRecover" onclick="setDepositRecovery('recover')" class="p-3 rounded-xl border text-left transition">
+            <div class="text-xs font-bold">임시거주지 전세금 회수 <span class="font-normal opacity-80">(무융자 실거주자)</span></div>
+            <p class="text-[11px] opacity-75 mt-1 leading-snug">
+              공사 중 임시 전세집 보증금을 돌려받아 이주비 원금 상환에 충당
+            </p>
+          </button>
+          <button type="button" id="depositBtnNone" onclick="setDepositRecovery('none')" class="p-3 rounded-xl border text-left transition">
+            <div class="text-xs font-bold">회수할 전세금 없음 <span class="font-normal opacity-80">(임대인·유융자 세대)</span></div>
+            <p class="text-[11px] opacity-75 mt-1 leading-snug">
+              이주비를 세입자 반환·기존 주담대 상환에 사용해 돌려받을 임시 전세금 없음
+            </p>
+          </button>
+        </div>
+
+        <!-- Fixed Red/Amber HUG Residency Warning Box -->
+        <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-900 leading-relaxed">
+          <div class="font-bold text-red-800 mb-1">📌 주의: HUG 기본이주비 6개월 내 실거주(전입) 의무</div>
+          HUG 기본이주비 대출 실행 시 <strong>준공 후 6개월 내 전입 의무</strong>가 부과되므로, 완공된 새 아파트에 전세를 놓아 그 보증금으로 잔금을 충당하는 것은 원칙적으로 불가합니다. 위 <strong>'임시거주지 전세금 회수'</strong>는 새 집 전세가 아니라 <strong>공사 기간 중 내가 살던 임시 전세집 보증금</strong>을 뜻합니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- INPUT SECTION 4: Buyout (매도청구) Risk Simulator -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+          매도청구(미참여 세대) 리스크 시뮬레이션
+        </h2>
+        <button type="button" onclick="openSourceModal('buyout')" class="text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg transition">
+          ⓘ 근거
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        미참여 세대 주택 매입을 위해 조합이 유이자 PF(연 6%, 3년)를 조달해야 하며, 금융·취득·소송 순비용 및 매각차손을 <strong>남은 조합원</strong>이 나눠 부담합니다.
+      </p>
+
+      <!-- Quick Buttons -->
+      <div class="grid grid-cols-5 gap-1.5">
+        <button type="button" onclick="setExitUnits(0)" data-val="0" class="buyout-btn py-1.5 rounded-lg text-xs font-semibold border transition">0세대</button>
+        <button type="button" onclick="setExitUnits(29)" data-val="29" class="buyout-btn py-1.5 rounded-lg text-xs font-semibold border transition">29(현재)</button>
+        <button type="button" onclick="setExitUnits(100)" data-val="100" class="buyout-btn py-1.5 rounded-lg text-xs font-semibold border transition">100세대</button>
+        <button type="button" onclick="setExitUnits(200)" data-val="200" class="buyout-btn py-1.5 rounded-lg text-xs font-semibold border transition">200세대</button>
+        <button type="button" onclick="setExitUnits(300)" data-val="300" class="buyout-btn py-1.5 rounded-lg text-xs font-semibold border transition">300세대</button>
+      </div>
+
+      <!-- Exit Units Slider -->
+      <div>
+        <div class="flex justify-between items-baseline mb-1">
+          <span class="text-xs font-semibold text-slate-700">미참여(매도청구) 세대수</span>
+          <span id="exitUnitsLabel" class="text-sm font-bold text-red-600">29세대</span>
+        </div>
+        <input type="range" id="exitUnitsSlider" min="0" max="300" step="1" value="29" class="w-full danger-slider" />
+      </div>
+
+      <!-- Optional Loss Rate Slider (0 ~ 15%) -->
+      <div class="pt-2 border-t border-slate-100">
+        <div class="flex justify-between items-baseline mb-1">
+          <span class="text-xs font-semibold text-slate-700">일반분양·재매각 차손율 (선택 테스트)</span>
+          <span id="lossRateLabel" class="text-xs font-bold text-slate-700">0% (매입원금 100% 회수 가정)</span>
+        </div>
+        <input type="range" id="lossRateSlider" min="0" max="15" step="1" value="0" class="w-full danger-slider" />
+        <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+          <span>0% (원금 회수)</span>
+          <span>5% 차손</span>
+          <span>10% 차손</span>
+          <span>15% 차손</span>
+        </div>
+      </div>
+
+      <!-- Live Buyout Summary Box -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200/70 text-center">
+        <div>
+          <div class="text-[10px] text-slate-500">잔여 조합원</div>
+          <div id="boxRemaining" class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">972세대</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-500">필요 PF 선조달액</div>
+          <div id="boxPF" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">591억</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-500">3년 순금융·부대비</div>
+          <div id="boxNetCost" class="text-xs sm:text-sm font-bold text-amber-700 mt-0.5">136억</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-500">세대당 추가 부담</div>
+          <div id="boxPerMember" class="text-xs sm:text-sm font-bold text-red-600 mt-0.5">+0.14억</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Share CTA Button -->
+    <div class="pt-1">
+      <button type="button" onclick="copyShareText()" class="w-full py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-slate-900 font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition">
+        <span>📋</span>
+        <span>단톡방 공유용 결과 복사하기</span>
+      </button>
+    </div>
+
+    <!-- Footer Disclaimer -->
+    <footer class="text-center text-[11px] text-slate-500 leading-relaxed pt-2 pb-4 px-2">
+      <p class="font-semibold text-slate-600 mb-1">안내 및 면책 조항</p>
+      <p>
+        본 시뮬레이터는 2025.04 권리변동계획(안), 2025.06 현대건설 공사도급 (가)계약서 및 금전소비대차계약서, 2026.08 용산구청 공식 사업계획승인서, 2026.10 사업보고회, 2025.10.16 금융규제 대책, 2027.03.09 시행 「주택법」 제14조의5 공사비 검증 기준을 바탕으로 제작된 참고용 추정 도구입니다. 실제 분담금과 금융비용은 향후 감정평가, 본계약 협상, 금리 및 부동산 규제 변동에 따라 달라질 수 있습니다.
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- Source Info Modal -->
+  <div id="sourceModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4" onclick="closeSourceModal()">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <h3 id="modalTitle" class="text-sm font-bold">데이터 출처 및 산출 근거</h3>
+        <button type="button" onclick="closeSourceModal()" class="text-slate-300 hover:text-white text-lg leading-none px-1">&times;</button>
+      </div>
+      <div id="modalBody" class="p-5 text-xs sm:text-sm text-slate-700 space-y-2.5 leading-relaxed max-h-[70vh] overflow-y-auto"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button type="button" onclick="closeSourceModal()" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold hover:bg-navy-800 transition">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scenario Comparison Table Modal -->
+  <div id="compareModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 p-0 sm:p-4" onclick="closeCompareModal()">
+    <div class="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">공사비 시나리오 6종 비교표 (조합 계획안 대비 추가 요소)</h3>
+        <button type="button" onclick="closeCompareModal()" class="text-slate-300 hover:text-white text-lg leading-none px-1">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 max-h-[75vh] overflow-y-auto space-y-3">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          2025.04 조합 권리변동계획안(평당 760만 원)을 기준으로, 각 시나리오에 어떤 현실화·상승 요소가 단계별로 반영되었는지 비교한 표입니다.
+        </p>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold whitespace-nowrap">시나리오</th>
+                <th class="py-2.5 px-2.5 font-bold whitespace-nowrap">평당 / ㎡당</th>
+                <th class="py-2.5 px-3 font-bold">조합 계획안 대비 추가·반영 요소</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button type="button" onclick="closeCompareModal()" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold hover:bg-navy-800 transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg whitespace-nowrap">
+    결과가 복사되었습니다! 카카오톡 단톡방에 붙여넣기 하세요.
+  </div>
+
+  <!-- Application Logic (Complete & Self-Contained) -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & OFFICIAL DATA
+    // =========================================================================
+    const TOTAL_OLD_ASSET = 20410.40;       // 억 원 (권리변동계획안 종전자산 총액)
+    const TOTAL_REVENUE = 26517.37;         // 억 원 (총수입)
+    const APPROVED_AREA_PYEONG = 71049.25;  // 평 (234,873.55㎡, 2026.08 사업계획승인서 확정)
+    const OLD_PLAN_AREA_PYEONG = 69565.82;  // 평 (229,969.66㎡, 2025.04 권리변동계획안)
+    const APPROVED_TOTAL_COST = 5937.56;    // 억 원 (승인서 총사업비)
+    const LIMIT_20_PCT = 7125.07;           // 억 원 (+20% 경미한 변경 한도)
+    const BASIC_RATE = 0.045;               // 4.50%
+    const EXTRA_RATE = 0.05637;             // 5.637%
+    const MID_RATE = 0.045;                 // 4.50% (중도금 40%, 평균 거치 2.5년)
+    const MAX_BALANCE_LOAN = 2.0;           // 억 원 (2025.10.16 대책 시가 25억 초과 잔금대출 상한)
+    const AVG_BUY_PRICE = 20.39;            // 억 원 (매도청구 평균 매입가)
+    const TOTAL_TAXABLE_AREA = 51430.94;    // ㎡ (106·114형 + 일반분양 127B형 총 과세 전용면적)
+    const GEN_SALE_TAXABLE_AREA = 2928.29;  // ㎡ (일반분양 127B형 23세대)
+
+    const UNITS = {
+      '59':  { id: '59',  title: '59형 → 80형',    sub: '25평→31평', badge: '59형 (25평 → 31평 80)',   oldAsset: 16.50, newAsset: 19.75, count: 306, isTaxable: false, newExclArea: 80.0 },
+      '84':  { id: '84',  title: '84형 → 105형',   sub: '33평→40평', badge: '84형 (33평 → 40평 105)',  oldAsset: 20.35, newAsset: 23.95, count: 327, isTaxable: false, newExclArea: 105.0 },
+      '106': { id: '106', title: '106형 → 127A형', sub: '40평→48평', badge: '106형 (40평 → 48평 127A)', oldAsset: 22.80, newAsset: 26.83, count: 156, isTaxable: true,  newExclArea: 127.317 },
+      '114': { id: '114', title: '114형 → 135A형', sub: '43평→51평', badge: '114형 (43평 → 51평 135A)', oldAsset: 24.30, newAsset: 28.47, count: 212, isTaxable: true,  newExclArea: 135.100 }
+    };
+
+    const PRESETS = [
+      {
+        id: 'plan',
+        name: '조합 계획안',
+        price: 760,
+        sub: '구면적·VAT 미반영',
+        tags: ['구 연면적 69,566평', 'VAT 미반영', '기타사업비 650.6억'],
+        summary: '2025.04 권리변동계획안 기준입니다. 사업계획승인 시 늘어난 지하층 면적(+1,483평), 대형평형 부가가치세, 추가 사업비가 아직 반영되지 않은 초기 수치입니다.'
+      },
+      {
+        id: 'inflation',
+        name: '현재 물가 하한선',
+        price: 804,
+        sub: '가계약+물가 16.46%',
+        tags: ['확정 연면적 +1,483평', '26.09 물가 +16.46%', '대형평형 VAT', '기타사업비 +200억'],
+        summary: '가계약 단가(690.5만)에 2026.09 건설공사비지수(+16.46%)만 기계적으로 반영하고, 확정 연면적(71,049평)·대형평형 VAT·현실화 기타사업비(850.6억)를 더한 현재 시점 기준선입니다.'
+      },
+      {
+        id: 'leel',
+        name: '이촌 르엘 합의가',
+        price: 853,
+        sub: '옆 단지 25.01 합의',
+        tags: ['확정 연면적 +1,483평', '옆 단지 합의단가', '대형평형 VAT', '기타사업비 +200억'],
+        summary: '옆 단지 구 이촌현대(\'이촌 르엘\')의 2025.01 최종 합의 단가(평당 853만 원)를 우리 단지 확정 연면적(71,049평)에 적용하고 대형평형 VAT·현실화 기타사업비를 반영한 수준입니다.'
+      },
+      {
+        id: 'neutral',
+        name: '착공물가·마감상향',
+        price: 900,
+        sub: '28.04물가+The H',
+        tags: ['확정 연면적 +1,483평', '28.04 실착공 물가', 'The H 마감 상향', '지하 5층 난공사', 'VAT·기타 +200억'],
+        summary: '2028.04 실착공 시점까지의 추가 물가상승분과 최신 \'The H\' 마감·커뮤니티 업그레이드, 지하 5층 대심도 굴착 난공사 할증을 현실적으로 반영한 구간입니다.'
+      },
+      {
+        id: 'delay',
+        name: '착공지연·특화반영',
+        price: 950,
+        sub: '29.06착공+특화',
+        tags: ['확정 연면적 +1,483평', '29.06 착공순연(+14m)', '고급 특화 마감', '지하 암반·지장물', 'VAT·기타 +200억'],
+        summary: '공식 사업계획승인서 착공예정일(2029.06)로 14개월 순연될 경우의 추가 물가상승과 고급 특화 마감, 지하 5층 굴착 시 암반·지장물 리스크까지 보수적으로 반영했습니다.'
+      },
+      {
+        id: 'highend',
+        name: '서울 한강변 하이엔드',
+        price: 1000,
+        sub: '한강변 최상단 시세',
+        tags: ['확정 연면적 +1,483평', '전면 외관·커뮤니티 특화', '장기 지연·원자재 급등', 'VAT·기타 +200억'],
+        summary: '최근 서울 한강변 하이엔드 정비사업 최상단 시세로, 전면 외관·커뮤니티 대폭 특화와 장기 착공 지연 및 원자재·인건비 급등 시나리오를 반영했습니다.'
+      }
+    ];
+
+    const SOURCE_INFO = {
+      unit: {
+        title: '평형별 종전·종후자산 및 세대수 근거',
+        html: `
+          <p><strong>출처:</strong> 2025.04.25. 권리변동계획 수립(안) 제3조·제7조·제9조</p>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>59형→80형 (306세대, 면세):</strong> 종전 16.50억 / 종후 19.75억</li>
+            <li><strong>84형→105형 (327세대, 면세):</strong> 종전 20.35억 / 종후 23.95억</li>
+            <li><strong>106형→127A형 (156세대, 과세):</strong> 종전 22.80억 / 종후 26.83억</li>
+            <li><strong>114형→135A형 (212세대, 과세):</strong> 종전 24.30억 / 종후 28.47억</li>
+          </ul>
+          <p class="text-xs text-slate-500">전체 조합원 종전자산 모수 20,410.40억 원, 총수입 26,517.37억 원 기준입니다.</p>
+        `
+      },
+      cost: {
+        title: '공사비 단가 및 확정 연면적 근거',
+        html: `
+          <p><strong>1. 확정 연면적:</strong> 2026.08.28. 용산구청 공식 『사업계획승인서』(별지 제16호) 확정치 <strong>234,873.55㎡ (71,049.25평)</strong> — 권리변동계획안 대비 지하층 +1,483.43평 순증.</p>
+          <p><strong>2. 가계약 단가:</strong> 2025.06.24. 현대건설 (가)계약서 표제부 제6항 <strong>㎡당 2,088,753원(평당 약 690.5만 원, VAT 별도)</strong>.</p>
+          <p><strong>3. 물가 연동:</strong> 가계약서 제7조(건설공사비지수 연동) 기준 2022.01(119.77) → 2026.09(139.48, +16.46%) 적용 시 <strong>평당 804만 원</strong>.</p>
+        `
+      },
+      principal: {
+        title: '공사·사업비 원금 분담액 산출 근거',
+        html: `
+          <p><strong>산식:</strong> <code>종후자산 평가액 - (종전자산 평가액 × 추산 비례율)</code></p>
+          <p><strong>기타사업비 현실화(850.56억 원):</strong> 권리변동계획안 650.56억 + 누락 필수사업비(지중화·인입비·모델하우스) 및 무이자 한도(99.25억, 금전소비대차계약서) 초과 공동금융비용 최소 추산치 +200억 반영.</p>
+        `
+      },
+      vat: {
+        title: '대형평형 부가가치세(VAT 10%) 근거',
+        html: `
+          <p><strong>출처:</strong> 2025.06.24. 현대건설 (가)계약서 제6조 제3항 및 권리변동계획(안) 제8조 제2항</p>
+          <p>전용 85㎡ 이하(59·84형)는 조세특례제한법상 면세이며, 전용 85㎡ 초과(106·114형 및 일반분양 127B형, 과세면적 비율 41.35%) 공사비에는 <strong>10% 부가가치세</strong>가 별도 부과됩니다.</p>
+          <p>실무 표준인 <strong>대형평형 개별 부과</strong> 시 일반분양 몫만 총지출에 남고 조합원 106·114형 몫은 전용면적 비율로 개별 부과됩니다.</p>
+        `
+      },
+      relocation: {
+        title: '이주비 대출 한도 및 금리 근거',
+        html: `
+          <p><strong>출처:</strong> 2026.10.30. 사업보고회 발표자료 및 현대건설 (가)계약서 제17조</p>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>기본이주비:</strong> 2025.10.16. 규제 기준 최대 6.0억 원, 연 4.50% (HUG 보증, 이자후불)</li>
+            <li><strong>추가이주비(사업촉진비):</strong> 연 5.637% All-in. 현행 가계약서상 종전가 10% 캡(총 1,500억 한도)이 걸려 있어 초과 조달 시 본계약 협상 또는 HUG 공적 보증 도입이 필요합니다.</li>
+          </ul>
+        `
+      },
+      interim: {
+        title: '중도금 대출 누적 이자 근거',
+        html: `
+          <p><strong>출처:</strong> 2025.06.24. 현대건설 (가)계약서 제21조 제3항</p>
+          <p>분담금 납부 구조는 <strong>계약금 10% / 중도금 40%(4회 분할, 이자후불제) / 잔금 50%</strong>입니다. 중도금 40%에 대해 연 4.50%, 평균 거치 2.5년(실착공~입주) 단리 이자(원금의 4.5%)가 입주 시 합산 청구됩니다.</p>
+        `
+      },
+      period: {
+        title: '이주~입주 거치기간 3단계 근거',
+        html: `
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>60개월 (5년):</strong> 2026.10.30. 조합 사업보고회 목표(2027.10 이주 → 2028.04 착공 → 2032~2033 입주)</li>
+            <li><strong>66개월 (+6개월, 디폴트):</strong> 2027.03.09. 시행 「주택법」 제14조의5 공사비 검증 의무화 및 인허가·이주 순연 최소 6개월 반영</li>
+            <li><strong>74개월 (+14개월):</strong> 2026.08.28. 용산구청 공식 『사업계획승인서』상 착공예정일(2029.06.01) 기준 순연 반영</li>
+          </ul>
+        `
+      },
+      movein: {
+        title: '2033년 입주 필요 현금 및 HUG 실거주 근거',
+        html: `
+          <p><strong>1. 잔금대출 한도 2.0억 원:</strong> 2025.10.16. 정부 가계부채 대책(규제지역 시가 25억 원 초과 주택 주담대 상한 2억 원) 적용.</p>
+          <p><strong>2. HUG 전입 의무:</strong> HUG 기본이주비 대출 실행 시 준공 후 6개월 내 실거주(전입) 의무가 부과되므로, 새 집에 세입자를 들여 전세금으로 잔금을 치르는 것은 불가합니다.</p>
+        `
+      },
+      buyout: {
+        title: '매도청구(미참여 세대) 리스크 산출 근거',
+        html: `
+          <p><strong>출처:</strong> 2025.06.24. 현대건설 금전소비대차계약서 제1조·제5조, 2026.10 사업보고회(미참여 약 29~30세대)</p>
+          <p>무이자 직접대여(99.25억)에서 매도청구 소송·매입비용은 제외되어 있어 조합이 전액 유이자 PF(연 6.0%, 3년 보유 가정)로 조달해야 합니다.</p>
+          <p>평균 매입가 20.39억 원 기준 3년 PF 이자(18%) + 취득·소송·명도 부대비(5%) + 선택 매각차손율을 <strong>잔여 조합원(1,001 - 이탈 세대수)</strong>이 분담합니다.</p>
+        `
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE (INITIALIZED WITH EXACT v2.3 DEFAULTS)
+    // =========================================================================
+    const state = {
+      unit: '106',
+      pricePerPyeong: 804,
+      scenarioId: 'inflation',
+      vatMode: 'individual',
+      basicLoan: 6.0,
+      extraLoan: 3.0,
+      months: 66,
+      depositRecovery: 'recover',
+      exitUnits: 29,
+      lossRate: 0
+    };
+
+    let latestCalc = {};
+
+    // =========================================================================
+    // 3. INITIALIZATION & STATIC UI RENDERING
+    // =========================================================================
+    function init() {
+      renderUnitButtons();
+      renderPresetButtons();
+      bindEvents();
+      updateCalculation();
+    }
+
+    function renderUnitButtons() {
+      const container = document.getElementById('unitButtons');
+      const order = ['59', '84', '106', '114'];
+      container.innerHTML = order.map(id => {
+        const u = UNITS[id];
+        const tagClass = u.isTaxable
+          ? 'bg-purple-100 text-purple-800 border-purple-200'
+          : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        const tagText = u.isTaxable ? '과세' : '면세';
+        return `
+          <button type="button" id="unitBtn_${id}" onclick="selectUnit('${id}')"
+            class="unit-btn p-3 rounded-xl border-2 text-left transition flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-sm font-extrabold">${u.title}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${tagClass}">${tagText}</span>
+            </div>
+            <div class="text-[11px] opacity-80">${u.sub} · ${u.count}세대</div>
+            <div class="text-[11px] font-semibold opacity-90">종전 ${u.oldAsset.toFixed(2)}억 → 종후 ${u.newAsset.toFixed(2)}억</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPresetButtons() {
+      const container = document.getElementById('presetButtons');
+      container.innerHTML = PRESETS.map(p => `
+        <button type="button" id="presetBtn_${p.id}" onclick="selectPreset('${p.id}')"
+          class="preset-btn p-2.5 rounded-xl border text-left transition flex flex-col justify-between">
+          <div class="text-xs font-bold leading-tight">${p.name}</div>
+          <div class="text-sm font-extrabold mt-1">${p.price.toLocaleString()}만<span class="text-[10px] font-normal opacity-80">/평</span></div>
+          <div class="text-[10px] opacity-75 mt-0.5 truncate">${p.sub}</div>
+        </button>
+      `).join('');
+    }
+
+    function bindEvents() {
+      document.getElementById('costSlider').addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        state.pricePerPyeong = val;
+        const matched = PRESETS.find(p => p.price === val);
+        state.scenarioId = matched ? matched.id : 'custom';
+        updateCalculation();
+      });
+
+      document.getElementById('basicLoanSlider').addEventListener('input', (e) => {
+        state.basicLoan = parseFloat(e.target.value);
+        updateCalculation();
+      });
+
+      document.getElementById('exitUnitsSlider').addEventListener('input', (e) => {
+        state.exitUnits = parseInt(e.target.value, 10);
+        updateCalculation();
+      });
+
+      document.getElementById('lossRateSlider').addEventListener('input', (e) => {
+        state.lossRate = parseInt(e.target.value, 10);
+        updateCalculation();
+      });
+    }
+
+    // =========================================================================
+    // 4. USER ACTION HANDLERS
+    // =========================================================================
+    function selectUnit(unitId) {
+      state.unit = unitId;
+      updateCalculation();
+    }
+
+    function selectPreset(presetId) {
+      const preset = PRESETS.find(p => p.id === presetId);
+      if (!preset) return;
+      state.scenarioId = preset.id;
+      state.pricePerPyeong = preset.price;
+      document.getElementById('costSlider').value = preset.price;
+      updateCalculation();
+    }
+
+    function setVatMode(mode) {
+      state.vatMode = mode;
+      updateCalculation();
+    }
+
+    function setExtraLoan(val) {
+      state.extraLoan = val;
+      updateCalculation();
+    }
+
+    function setMonths(m) {
+      state.months = m;
+      updateCalculation();
+    }
+
+    function setDepositRecovery(mode) {
+      state.depositRecovery = mode;
+      updateCalculation();
+    }
+
+    function setExitUnits(count) {
+      state.exitUnits = count;
+      document.getElementById('exitUnitsSlider').value = count;
+      updateCalculation();
+    }
+
+    function toggleAccordion(contentId, arrowId) {
+      const content = document.getElementById(contentId);
+      const arrow = document.getElementById(arrowId);
+      content.classList.toggle('hidden');
+      arrow.classList.toggle('rotate-180');
+    }
+
+    // =========================================================================
+    // 5. EXACT CALCULATION ENGINE & UI UPDATE
+    // =========================================================================
+    function updateCalculation() {
+      const unit = UNITS[state.unit];
+      const isPlan = state.scenarioId === 'plan';
+
+      // Direct Cost, Other Cost, Total VAT
+      let directCost = 0;
+      let otherCost = 0;
+      let totalVat = 0;
+
+      if (isPlan) {
+        directCost = 5287.00;
+        otherCost = 650.56;
+        totalVat = 0;
+      } else {
+        directCost = (APPROVED_AREA_PYEONG * state.pricePerPyeong) / 10000;
+        otherCost = 850.56;
+        totalVat = directCost * 0.04135;
+      }
+
+      // VAT Distribution
+      let ratio = 1.0;
+      let basePrincipal = 0;
+      let individualVat = 0;
+
+      if (state.vatMode === 'common' || isPlan) {
+        const totalCost = directCost + totalVat + otherCost;
+        ratio = (TOTAL_REVENUE - totalCost) / TOTAL_OLD_ASSET;
+        basePrincipal = Math.max(0, unit.newAsset - unit.oldAsset * ratio);
+        individualVat = 0;
+      } else {
+        // Large unit individual VAT (DEFAULT)
+        const generalSaleVat = totalVat * (GEN_SALE_TAXABLE_AREA / TOTAL_TAXABLE_AREA);
+        const totalCostForRatio = directCost + generalSaleVat + otherCost;
+        ratio = (TOTAL_REVENUE - totalCostForRatio) / TOTAL_OLD_ASSET;
+        basePrincipal = Math.max(0, unit.newAsset - unit.oldAsset * ratio);
+        individualVat = unit.isTaxable ? (totalVat * (unit.newExclArea / TOTAL_TAXABLE_AREA)) : 0;
+      }
+
+      // Total Cost for 20% Approval Limit Check
+      const totalCostFor20Pct = directCost + totalVat + otherCost;
+      const diffPctFromApproval = ((totalCostFor20Pct - APPROVED_TOTAL_COST) / APPROVED_TOTAL_COST) * 100;
+
+      // Financial Costs
+      const nominalSum = basePrincipal + individualVat;
+      const midInterest = nominalSum * 0.40 * MID_RATE * 2.5;
+      const moveInterest = (state.basicLoan * BASIC_RATE + state.extraLoan * EXTRA_RATE) * (state.months / 12);
+
+      // Exit / Sell-Claim Risk
+      const pfNeeded = state.exitUnits * AVG_BUY_PRICE;
+      const exitNetCost = pfNeeded * (0.06 * 3 + 0.05 + state.lossRate / 100);
+      const remainUnits = 1001 - state.exitUnits;
+      const exitPerUnit = state.exitUnits > 0 ? (exitNetCost / remainUnits) : 0;
+
+      // Total Real Burden
+      const totalRealBurden = basePrincipal + individualVat + moveInterest + midInterest + exitPerUnit;
+
+      // 2033 Move-in Cash Needed
+      const contractDeposit = nominalSum * 0.10;
+      const moveInPrincipalRemain = nominalSum * 0.90;
+      let moveInCash = 0;
+      if (state.depositRecovery === 'recover') {
+        moveInCash = Math.max(0, moveInPrincipalRemain + midInterest + moveInterest + exitPerUnit - MAX_BALANCE_LOAN);
+      } else {
+        moveInCash = Math.max(0, moveInPrincipalRemain + midInterest + moveInterest + exitPerUnit + state.basicLoan + state.extraLoan - MAX_BALANCE_LOAN);
+      }
+
+      // Store for sharing
+      latestCalc = {
+        unit,
+        isPlan,
+        ratio,
+        totalCostFor20Pct,
+        diffPctFromApproval,
+        basePrincipal,
+        individualVat,
+        midInterest,
+        moveInterest,
+        pfNeeded,
+        exitNetCost,
+        remainUnits,
+        exitPerUnit,
+        totalRealBurden,
+        contractDeposit,
+        moveInCash
+      };
+
+      renderResults(latestCalc);
+      renderControlStates(unit);
+    }
+
+    function renderResults(c) {
+      // Top KPIs
+      document.getElementById('selectedUnitBadge').textContent = c.unit.badge;
+      document.getElementById('kpiTotalBurden').textContent = c.totalRealBurden.toFixed(2);
+      document.getElementById('kpiMoveInCash').textContent = c.moveInCash.toFixed(2);
+      document.getElementById('kpiDeposit2027').textContent = c.contractDeposit.toFixed(2);
+
+      const depositBadge = document.getElementById('depositModeBadge');
+      if (state.depositRecovery === 'recover') {
+        depositBadge.textContent = '임시전세 회수';
+        depositBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+      } else {
+        depositBadge.textContent = '회수 전세 없음';
+        depositBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800';
+      }
+
+      // Sub-metrics
+      document.getElementById('metricPropRate').textContent = `${(c.ratio * 100).toFixed(2)}%`;
+      document.getElementById('metricDeposit').textContent = `${c.contractDeposit.toFixed(2)}억`;
+      const diffSign = c.diffPctFromApproval >= 0 ? '+' : '';
+      document.getElementById('metricCostDiff').textContent = `${diffSign}${c.diffPctFromApproval.toFixed(1)}%`;
+
+      // Stacked Bar Chart
+      const total = Math.max(0.01, c.totalRealBurden);
+      const pPct = (c.basePrincipal / total) * 100;
+      const rPct = (c.moveInterest / total) * 100;
+      const mPct = (c.midInterest / total) * 100;
+      const vPct = (c.individualVat / total) * 100;
+      const bPct = (c.exitPerUnit / total) * 100;
+
+      document.getElementById('barPrincipal').style.width = `${pPct}%`;
+      document.getElementById('barRelocInt').style.width = `${rPct}%`;
+      document.getElementById('barInterimInt').style.width = `${mPct}%`;
+      document.getElementById('barVat').style.width = `${vPct}%`;
+      document.getElementById('barBuyout').style.width = `${bPct}%`;
+
+      const nonPrincipalShare = ((c.moveInterest + c.midInterest + c.exitPerUnit) / total) * 100;
+      document.getElementById('interestShareText').textContent = `이자·리스크 비중 ${nonPrincipalShare.toFixed(1)}%`;
+
+      // Breakdown Rows
+      document.getElementById('valPrincipal').textContent = `${c.basePrincipal.toFixed(2)}억 원`;
+      document.getElementById('valRelocInt').textContent = `+${c.moveInterest.toFixed(2)}억 원`;
+      document.getElementById('descRelocInt').textContent = `기본 ${state.basicLoan.toFixed(1)}억(4.5%) + 추가 ${state.extraLoan.toFixed(1)}억(5.637%) · ${state.months}개월`;
+      document.getElementById('valInterimInt').textContent = `+${c.midInterest.toFixed(2)}억 원`;
+
+      if (c.isPlan) {
+        document.getElementById('valVat').textContent = '0.00억 원';
+        document.getElementById('descVat').textContent = '조합 계획안(760만)은 부가가치세 미반영';
+      } else if (state.vatMode === 'common') {
+        document.getElementById('valVat').textContent = '원금 포함';
+        document.getElementById('descVat').textContent = '전 세대 공통 배분(비례율에 합산 반영됨)';
+      } else if (!c.unit.isTaxable) {
+        document.getElementById('valVat').textContent = '0.00억 (면세)';
+        document.getElementById('descVat').textContent = '전용 85㎡ 이하 국민주택규모 면세 평형';
+      } else {
+        document.getElementById('valVat').textContent = `+${c.individualVat.toFixed(2)}억 원`;
+        document.getElementById('descVat').textContent = '전용 85㎡ 초과 과세 평형 개별 부과분';
+      }
+
+      document.getElementById('valBuyout').textContent = `+${c.exitPerUnit.toFixed(2)}억 원`;
+      document.getElementById('descBuyout').textContent = `미참여 ${state.exitUnits}세대 (조합 PF ${Math.round(c.pfNeeded).toLocaleString()}억 · 잔여 ${c.remainUnits}세대 분담)`;
+
+      // Buyout Live Summary Box
+      document.getElementById('boxRemaining').textContent = `${c.remainUnits}세대`;
+      document.getElementById('boxPF').textContent = `${Math.round(c.pfNeeded).toLocaleString()}억`;
+      document.getElementById('boxNetCost').textContent = `${Math.round(c.exitNetCost).toLocaleString()}억`;
+      document.getElementById('boxPerMember').textContent = `+${c.exitPerUnit.toFixed(2)}억`;
+
+      // Dynamic Warnings
+      const show20Pct = c.totalCostFor20Pct > LIMIT_20_PCT;
+      const showBuyout = state.exitUnits >= 100;
+      document.getElementById('warning20Pct').classList.toggle('hidden', !show20Pct);
+      document.getElementById('warningBuyout').classList.toggle('hidden', !showBuyout);
+      document.getElementById('warningContainer').classList.toggle('hidden', !show20Pct && !showBuyout);
+      if (show20Pct) {
+        document.getElementById('warning20PctValue').textContent = `+${c.diffPctFromApproval.toFixed(1)}%`;
+      }
+      if (showBuyout) {
+        document.getElementById('warningBuyoutPF').textContent = Math.round(c.pfNeeded).toLocaleString();
+      }
+    }
+
+    function renderControlStates(unit) {
+      // 1. Unit Buttons
+      Object.keys(UNITS).forEach(id => {
+        const btn = document.getElementById(`unitBtn_${id}`);
+        if (id === state.unit) {
+          btn.className = 'unit-btn p-3 rounded-xl border-2 border-blue-600 bg-blue-50/80 text-navy-900 text-left transition flex flex-col justify-between gap-1.5 shadow-sm';
+        } else {
+          btn.className = 'unit-btn p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-left transition flex flex-col justify-between gap-1.5';
+        }
+      });
+
+      // 2. Preset Buttons & Scenario Detail Box
+      PRESETS.forEach(p => {
+        const btn = document.getElementById(`presetBtn_${p.id}`);
+        if (p.id === state.scenarioId) {
+          btn.className = 'preset-btn p-2.5 rounded-xl border-2 border-blue-600 bg-blue-600 text-white text-left transition flex flex-col justify-between shadow-sm';
+        } else {
+          btn.className = 'preset-btn p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-left transition flex flex-col justify-between';
+        }
+      });
+
+      const sqmPrice = (state.pricePerPyeong * 0.3025).toFixed(1);
+      document.getElementById('sliderPyeongLabel').textContent = `평당 ${state.pricePerPyeong.toLocaleString()}만 원`;
+      document.getElementById('sliderSqmLabel').textContent = `(㎡당 ${sqmPrice}만 원)`;
+      document.getElementById('defaultNote').classList.toggle('hidden', state.scenarioId !== 'inflation');
+
+      const activePreset = PRESETS.find(p => p.id === state.scenarioId);
+      const tagsContainer = document.getElementById('scenarioTags');
+      const summaryEl = document.getElementById('scenarioSummary');
+
+      if (activePreset) {
+        const tagClass = activePreset.id === 'plan'
+          ? 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-200/80 text-slate-700'
+          : 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-100 text-blue-800 border border-blue-200/70';
+        tagsContainer.innerHTML = activePreset.tags.map(t => `<span class="${tagClass}">${t}</span>`).join('');
+        summaryEl.textContent = activePreset.summary;
+      } else {
+        const diffFromPlan = state.pricePerPyeong - 760;
+        const customTags = ['직접 설정 단가', '확정 연면적 +1,483평', '대형평형 VAT', '기타사업비 +200억'];
+        if (state.pricePerPyeong >= 900) customTags.push('실착공 물가·마감 상향 구간');
+        if (state.pricePerPyeong >= 950) customTags.push('착공 지연·특화 리스크 구간');
+        tagsContainer.innerHTML = customTags.map(t => `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200/70">${t}</span>`).join('');
+        summaryEl.textContent = `조합 계획안(760만/평) 대비 평당 ${diffFromPlan >= 0 ? '+' : ''}${diffFromPlan}만 원 변동된 단가이며, 확정 연면적(71,049평)·대형평형 VAT·현실화 기타사업비(850.6억)가 자동 반영되었습니다.`;
+      }
+
+      // 3. VAT Switch
+      const activeCls = 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-50 text-blue-900 transition';
+      const inactiveCls = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+      document.getElementById('vatBtnIndiv').className = state.vatMode === 'individual' ? activeCls : inactiveCls;
+      document.getElementById('vatBtnCommon').className = state.vatMode === 'common' ? activeCls : inactiveCls;
+
+      // 4. Basic & Extra Relocation Loans
+      document.getElementById('basicLoanLabel').textContent = `${state.basicLoan.toFixed(1)}억 원`;
+      const totalLoan = state.basicLoan + state.extraLoan;
+      document.getElementById('extraLoanLabel').textContent = `${state.extraLoan.toFixed(1)}억 원 (총 ${totalLoan.toFixed(1)}억)`;
+
+      document.querySelectorAll('.extra-loan-btn').forEach(btn => {
+        const val = parseFloat(btn.getAttribute('data-val'));
+        if (val === state.extraLoan) {
+          btn.className = 'extra-loan-btn py-2 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-600 text-white transition shadow-sm';
+        } else {
+          btn.className = 'extra-loan-btn py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition';
+        }
+      });
+
+      // 10% Cap Warning
+      const cap10 = unit.oldAsset * 0.10;
+      const isOverCap = state.extraLoan > cap10 + 0.001;
+      document.getElementById('capWarningBox').classList.toggle('hidden', !isOverCap);
+      document.getElementById('capLimitVal').textContent = cap10.toFixed(2);
+
+      // 5. Deferral Period Buttons
+      [60, 66, 74].forEach(m => {
+        const btn = document.getElementById(`periodBtn${m}`);
+        if (m === state.months) {
+          btn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-50 text-blue-900 transition';
+        } else {
+          btn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+        }
+      });
+
+      // 6. Deposit Recovery Buttons
+      const depActive = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-navy-900 text-left transition';
+      const depInactive = 'p-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-left transition';
+      document.getElementById('depositBtnRecover').className = state.depositRecovery === 'recover' ? depActive : depInactive;
+      document.getElementById('depositBtnNone').className = state.depositRecovery === 'none' ? depActive : depInactive;
+
+      // 7. Buyout Controls
+      document.getElementById('exitUnitsLabel').textContent = `${state.exitUnits}세대`;
+      document.getElementById('lossRateLabel').textContent = state.lossRate === 0
+        ? '0% (매입원금 100% 회수 가정)'
+        : `${state.lossRate}% 차손 발생 가정`;
+
+      document.querySelectorAll('.buyout-btn').forEach(btn => {
+        const val = parseInt(btn.getAttribute('data-val'), 10);
+        if (val === state.exitUnits) {
+          btn.className = 'buyout-btn py-1.5 rounded-lg text-xs font-bold border-2 border-red-600 bg-red-600 text-white transition';
+        } else {
+          btn.className = 'buyout-btn py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. MODALS & KAKAOTALK SHARE COPY
+    // =========================================================================
+    function openSourceModal(key) {
+      const info = SOURCE_INFO[key];
+      if (!info) return;
+      document.getElementById('modalTitle').textContent = info.title;
+      document.getElementById('modalBody').innerHTML = info.html;
+      const modal = document.getElementById('sourceModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSourceModal() {
+      const modal = document.getElementById('sourceModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openCompareModal() {
+      const tbody = document.getElementById('compareTableBody');
+      tbody.innerHTML = PRESETS.map(p => {
+        const sqm = (p.price * 0.3025).toFixed(1);
+        const isSelected = p.id === state.scenarioId;
+        const rowBg = isSelected ? 'bg-blue-50/70' : 'bg-white';
+        const badge = p.id === 'inflation' ? ' <span class="text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">디폴트</span>' : '';
+        return `
+          <tr class="${rowBg} hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${p.name}${badge}</td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap">
+              <div class="font-extrabold text-blue-700">${p.price.toLocaleString()}만/평</div>
+              <div class="text-[10px] text-slate-500">㎡당 ${sqm}만</div>
+            </td>
+            <td class="py-2.5 px-3 leading-relaxed">
+              <div class="flex flex-wrap gap-1 mb-1">
+                ${p.tags.map(t => `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${p.id === 'plan' ? 'bg-slate-200 text-slate-700' : 'bg-blue-100/80 text-blue-800'}">${t}</span>`).join('')}
+              </div>
+              <div class="text-[11px] text-slate-600">${p.summary}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      const modal = document.getElementById('compareModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCompareModal() {
+      const modal = document.getElementById('compareModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyShareText() {
+      const c = latestCalc;
+      const presetObj = PRESETS.find(p => p.id === state.scenarioId);
+      const scenarioName = presetObj ? presetObj.name : '직접 설정';
+      const sqm = (state.pricePerPyeong * 0.3025).toFixed(1);
+      const vatText = c.isPlan ? '미반영' : (state.vatMode === 'common' ? '공통배분(원금포함)' : (c.unit.isTaxable ? `+${c.individualVat.toFixed(2)}억(개별부과)` : '면세(0원)'));
+
+      const text = [
+        `🏢 [이촌강촌 리모델링 실제 총부담액 시뮬레이션 v2.3]`,
+        `• 선택 평형: ${c.unit.badge}`,
+        `• 공사비 조건: ${scenarioName} (평당 ${state.pricePerPyeong.toLocaleString()}만 / ㎡당 ${sqm}만)`,
+        `• 이주비·거치: 기본 ${state.basicLoan.toFixed(1)}억 + 추가 ${state.extraLoan.toFixed(1)}억 / ${state.months}개월`,
+        `• 추산 비례율: ${(c.ratio * 100).toFixed(2)}% (총사업비 ${c.totalCostFor20Pct.toFixed(1)}억)`,
+        ``,
+        `💰 예상 실제 총부담액: ${c.totalRealBurden.toFixed(2)}억 원`,
+        `  ├ 공사·사업비 원금: ${c.basePrincipal.toFixed(2)}억`,
+        `  ├ 이주비 이자(${state.months}개월): +${c.moveInterest.toFixed(2)}억`,
+        `  ├ 중도금 이자(40%): +${c.midInterest.toFixed(2)}억`,
+        `  ├ 대형평형 VAT: ${vatText}`,
+        `  └ 매도청구(${state.exitUnits}세대): +${c.exitPerUnit.toFixed(2)}억`,
+        ``,
+        `🔑 2033년 입주 필요 현금: ${c.moveInCash.toFixed(2)}억 원`,
+        `  (${state.depositRecovery === 'recover' ? '임시거주지 전세금 회수' : '회수할 전세금 없음'} · 잔금대출 2.0억 차감 / 2027 계약금 ${c.contractDeposit.toFixed(2)}억 별도)`,
+        ``,
+        `※ 2026.12 확정 원문·법령 기반 참고용 추정치입니다.`
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('결과가 복사되었습니다! 카카오톡 단톡방에 붙여넣기 하세요.');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 화면을 캡처해 공유해 주세요.');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('toast-show');
+      }, 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
